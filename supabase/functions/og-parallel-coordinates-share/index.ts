@@ -34,8 +34,12 @@ Deno.serve(async (req) => {
   if (!id) {
     return new Response("Missing id parameter", { status: 400 });
   }
+  // The id is placed in HTML attributes and URLs below; accept only safe characters.
+  if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
+    return new Response("Invalid id parameter", { status: 400 });
+  }
 
-  const shareUrl = `${DEPLOY_ORIGIN}/share.html?id=${id}`;
+  const shareUrl = `${DEPLOY_ORIGIN}/share.html?id=${encodeURIComponent(id)}`;
   const ua = req.headers.get("user-agent") || "";
 
   // 人間のブラウザには302リダイレクト
@@ -56,7 +60,7 @@ Deno.serve(async (req) => {
   const ogTitle = escapeToAsciiHtml(share?.title || "Parallel Coordinates");
   const ogDesc = escapeToAsciiHtml("Parallel Coordinates Chart \u2014 dataviz.jp");
   const siteName = escapeToAsciiHtml("Parallel Coordinates");
-  const ogImage = `${SUPABASE_URL}/storage/v1/object/public/parallel-coordinates-og-images/${id}.png`;
+  const ogImage = `${SUPABASE_URL}/storage/v1/object/public/parallel-coordinates-og-images/${encodeURIComponent(id)}.png`;
 
   const html = `<!DOCTYPE html>
 <html lang="ja">
