@@ -6,10 +6,16 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+// SUPABASE_PUBLISHABLE_KEYS is a JSON object keyed by key name. The legacy
+// anon key stops working once legacy API keys are disabled.
+function publishableKey(): string {
+  const keys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+  return keys.default ?? Object.values(keys)[0] ??
+    Deno.env.get("SUPABASE_ANON_KEY")!;
+}
 const DEPLOY_ORIGIN = "https://parallel-coordinates.dataviz.jp";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, publishableKey());
 
 const BOT_UA_PATTERN = /Twitterbot|facebookexternalhit|Facebot|LinkedInBot|Slackbot|Discordbot|LINE|Googlebot|bingbot/i;
 
