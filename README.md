@@ -11,7 +11,7 @@ dataviz.jp のパラレルコーディネイトチャート。
 | プロジェクト保存 | `dataviz-tool-header` の `setProjectConfig` / `?projectId=` |
 | 作成画面の公開 | ヘッダーのシェア（読込・保存の右）。`setShareConfig` / `shareProject()`。チャート領域には置かない |
 | シェアテーブル | `parallel_coordinates_shares` |
-| publish 関数 | `publish-parallel-coordinates-share` |
+| publish 関数 | `publish-parallel-coordinates-share`（ソースは `_app_core/supabase/functions/`。このリポジトリには置かない） |
 | 公開 URL | `/share.html?id=` |
 | OG 関数 | `og-parallel-coordinates-share` |
 | OG バケット | `parallel-coordinates-og-images` |
@@ -19,7 +19,7 @@ dataviz.jp のパラレルコーディネイトチャート。
 
 新しい書き込みは保存済みプロジェクト必須 → Edge Function → `source_project_id` 単位の upsert。クライアントから `parallel_coordinates_shares` へ直接 INSERT しない。既存の `share.html?id=` と OG URL は読み取りのまま残す。
 
-本番への migration / function deploy は、対象・コマンド・ロールバックを出して承認を得てから行う。
+本番への migration / function deploy は、対象・コマンド・ロールバックを出して承認を得てから行う。publish 関数は `_app_core` からデプロイする（`_app_core/supabase/README.md`）。このリポジトリからデプロイするのは OG 関数（`supabase/functions/og-parallel-coordinates-share/`）だけ。
 
 ## ローカル確認
 

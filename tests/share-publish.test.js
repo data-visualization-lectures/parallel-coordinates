@@ -8,7 +8,6 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 
 test('新しいシェア書き込みは publish Edge Function 経由', () => {
   const app = read('js/app.js');
-  const publishFunction = read('supabase/functions/publish-parallel-coordinates-share/index.ts');
   const migration = read('supabase/migrations/20260813_add_source_project_id_to_parallel_coordinates_shares.sql');
 
   assert.match(app, /functions\/v1\/publish-parallel-coordinates-share/);
@@ -19,9 +18,6 @@ test('新しいシェア書き込みは publish Edge Function 経由', () => {
   assert.doesNotMatch(app, /from\("parallel_coordinates_shares"\)/);
   assert.doesNotMatch(app, /prompt\(i18n\.shareTitle/);
   assert.doesNotMatch(app, /shareToWeb/);
-  assert.match(publishFunction, /const SHARE_TABLE = "parallel_coordinates_shares"/);
-  assert.match(publishFunction, /source_project_id/);
-  assert.match(publishFunction, /chartType !== CHART_TYPE/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS source_project_id/);
 });
 
