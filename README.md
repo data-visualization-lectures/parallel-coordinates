@@ -19,6 +19,8 @@ dataviz.jp のパラレルコーディネイトチャート。
 
 新しい書き込みは保存済みプロジェクト必須 → Edge Function → `source_project_id` 単位の upsert。クライアントから `parallel_coordinates_shares` へ直接 INSERT しない。既存の `share.html?id=` と OG URL は読み取りのまま残す。
 
+シェアの発行（`js/app.js` の `publishShareFromProject`）は、外部の共通クライアント `DVZSharePublish`（`https://id.data-viz-lectures.com/lib/dvz-share-publish.v1.js`、ソースは `dataviz-app/public/lib/`）を呼ぶ。関数への `fetch`、30 秒の上限、エラーコードごとの日本語・英語の文言は共通クライアントが持つ。このリポジトリにコピーは置かない。`index.html` が `defer` で読み込み（`share.html` では読まない）、読み込めなかったときはシェアを送らずに、読み込み直しを促す文言を出す。`js/app.js` を変えたら、`index.html` の `js/app.js?v=` を上げる（GitHub Pages は10分キャッシュするので、`index.html` と `app.js` の組み合わせをそろえるため）。
+
 本番への migration / function deploy は、対象・コマンド・ロールバックを出して承認を得てから行う。publish 関数は `_app_core` からデプロイする（`_app_core/supabase/README.md`）。このリポジトリからデプロイするのは OG 関数（`supabase/functions/og-parallel-coordinates-share/`）だけ。
 
 ## ローカル確認

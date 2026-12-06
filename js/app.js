@@ -533,42 +533,28 @@
         return shareSupabase;
     }
 
-    async function getDatavizAccessToken() {
-        var sb = window.datavizSupabase;
-        if (!sb || !sb.auth) return null;
-        var result = await sb.auth.getSession();
-        return (result && result.data && result.data.session && result.data.session.access_token) || null;
-    }
-
-    function publishShareErrorMessage(payload, status) {
-        var err = payload && payload.error;
-        if (typeof err === "string" && err) return err;
-        if (err && typeof err === "object" && err.message) return String(err.message);
-        if (payload && payload.message) return String(payload.message);
-        return "Share publish failed (" + status + ")";
-    }
-
+    // Publishes the saved project as a share. The request, its 30 s limit and the messages for
+    // the error codes of the Edge Function are in the shared client (window.DVZSharePublish),
+    // which index.html loads from id.data-viz-lectures.com/lib/dvz-share-publish.v1.js with
+    // `defer`, so it has run before anyone can press Share. There is no local copy and no fetch
+    // of our own. Rejects with an Error whose message is in the display language and which
+    // carries `code`.
     async function publishShareFromProject(projectId, fallbackTitle) {
-        var accessToken = await getDatavizAccessToken();
-        if (!accessToken) throw new Error("Login required");
-
-        var response = await fetch(SUPABASE_URL + "/functions/v1/publish-parallel-coordinates-share", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-Dataviz-Authorization": "Bearer " + accessToken
-            },
-            body: JSON.stringify({
-                projectId: projectId,
-                fallbackTitle: fallbackTitle || null
-            })
-        });
-
-        var payload = await response.json().catch(function () { return null; });
-        if (!response.ok) {
-            throw new Error(publishShareErrorMessage(payload, response.status));
+        var client = window.DVZSharePublish;
+        if (!client || typeof client.publish !== "function") {
+            var error = new Error(isJa
+                ? "シェアの機能を読み込めませんでした。通信環境を確認し、ページを読み込み直してから、もう一度シェアしてください。"
+                : "The share feature could not be loaded. Check your connection, reload the page, then share again.");
+            error.code = "share_lib_unavailable";
+            throw error;
         }
-        return payload || {};
+        return client.publish({
+            functionName: "publish-parallel-coordinates-share",
+            projectId: projectId,
+            fallbackTitle: fallbackTitle,
+            // The language this page is shown in (see isJa), so the message matches it.
+            lang: isJa ? "ja" : "en"
+        });
     }
 
     function escapeHtmlAttr(value) {

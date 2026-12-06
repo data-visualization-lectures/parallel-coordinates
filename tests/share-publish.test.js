@@ -6,12 +6,18 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
-test('新しいシェア書き込みは publish Edge Function 経由', () => {
+test('新しいシェア書き込みは共通クライアント経由で publish Edge Function へ送る', () => {
   const app = read('js/app.js');
   const migration = read('supabase/migrations/20260813_add_source_project_id_to_parallel_coordinates_shares.sql');
 
-  assert.match(app, /functions\/v1\/publish-parallel-coordinates-share/);
-  assert.match(app, /X-Dataviz-Authorization/);
+  // The request itself is made by the shared client (window.DVZSharePublish).
+  assert.match(app, /client\.publish\(\{/);
+  assert.match(app, /functionName: "publish-parallel-coordinates-share"/);
+  assert.match(app, /lang: isJa \? "ja" : "en"/);
+  assert.match(app, /share_lib_unavailable/);
+  assert.doesNotMatch(app, /functions\/v1/);
+  assert.doesNotMatch(app, /X-Dataviz-Authorization/);
+  assert.doesNotMatch(app, /getDatavizAccessToken/);
   assert.match(app, /shareRequiresSavedProject/);
   assert.match(app, /setShareConfig/);
   assert.match(app, /shareProject/);
@@ -87,4 +93,17 @@ test('既存シェアの読み取り経路は残す', () => {
   assert.match(shareHtml, /parallel_coordinates_shares/);
   assert.match(ogFunction, /from\("parallel_coordinates_shares"\)/);
   assert.match(ogFunction, /share\.html\?id=/);
+});
+
+test('編集画面だけが共通クライアントを defer で読み込み、app.js は版番号付きで読む', () => {
+  const index = read('index.html');
+  const shareHtml = read('share.html');
+  const clientTag = '<script src="https://id.data-viz-lectures.com/lib/dvz-share-publish.v1.js" defer></script>';
+
+  assert.equal(index.split('dvz-share-publish').length - 1, 1, 'named once');
+  assert.ok(index.includes(clientTag));
+  // Before js/app.js, which is not deferred: the client still runs before DOMContentLoaded.
+  assert.ok(index.indexOf(clientTag) < index.indexOf('<script src="js/app.js'));
+  assert.match(index, /<script src="js\/app\.js\?v=\w+"><\/script>/);
+  assert.equal(shareHtml.includes('dvz-share-publish'), false);
 });
