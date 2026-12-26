@@ -420,10 +420,7 @@ body {
 
         var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        sb.from("parallel_coordinates_shares")
-            .select("*")
-            .eq("id", shareId)
-            .single()
+        sb.rpc("get_public_share", { p_table: "parallel_coordinates_shares", p_id: shareId })
             .then(function (result) {
                 if (result.error || !result.data) throw new Error(i18n.errorNotFound);
 

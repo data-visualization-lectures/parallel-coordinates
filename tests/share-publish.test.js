@@ -90,8 +90,10 @@ test('既存シェアの読み取り経路は残す', () => {
   const shareHtml = read('share.html');
   const ogFunction = read('supabase/functions/og-parallel-coordinates-share/index.ts');
 
-  assert.match(shareHtml, /parallel_coordinates_shares/);
-  assert.match(ogFunction, /from\("parallel_coordinates_shares"\)/);
+  // 共有テーブルは公開キーでは読めないので、id の1件を返す関数を通す
+  const lookup = /\.rpc\("get_public_share", \{ p_table: "parallel_coordinates_shares", p_id: \w+ \}\)/;
+  assert.match(shareHtml, lookup);
+  assert.match(ogFunction, lookup);
   assert.match(ogFunction, /share\.html\?id=/);
 });
 

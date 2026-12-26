@@ -58,10 +58,7 @@ Deno.serve(async (req) => {
 
   // SNSクローラーにはOGPメタタグを返す
   const { data: share } = await supabase
-    .from("parallel_coordinates_shares")
-    .select("title")
-    .eq("id", id)
-    .single();
+    .rpc("get_public_share", { p_table: "parallel_coordinates_shares", p_id: id });
 
   const ogTitle = escapeToAsciiHtml(share?.title || "Parallel Coordinates");
   const ogDesc = escapeToAsciiHtml("Parallel Coordinates Chart \u2014 dataviz.jp");
