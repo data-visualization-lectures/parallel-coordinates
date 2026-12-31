@@ -86,6 +86,14 @@ test('シェアモーダルの URL は share.html であり OG 関数ではな�
   assert.doesNotMatch(app, /og-parallel-coordinates-share\?id=/);
 });
 
+test('作成画面はシェアの後に OG 画像を作らず、アップロードもしない', () => {
+  const app = read('js/app.js');
+
+  assert.doesNotMatch(app, /afterPublish/);
+  assert.doesNotMatch(app, /og-images/);
+  assert.doesNotMatch(app, /\.upload\(/);
+});
+
 test('既存シェアの読み取り経路は残す', () => {
   const shareHtml = read('share.html');
   const ogFunction = read('supabase/functions/og-parallel-coordinates-share/index.ts');

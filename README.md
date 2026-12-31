@@ -14,7 +14,7 @@ dataviz.jp のパラレルコーディネイトチャート。
 | publish 関数 | `publish-parallel-coordinates-share`（ソースは `_app_core/supabase/functions/`。このリポジトリには置かない） |
 | 公開 URL | `/share.html?id=` |
 | OG 関数 | `og-parallel-coordinates-share` |
-| OG バケット | `parallel-coordinates-og-images` |
+| OG バケット | `parallel-coordinates-og-images`（保存済みの画像を読むだけ。新しい画像は作らない） |
 | 公開操作 | 編集画面と `share.html` の `#dvz-controls`（軸スケール / ブラシ Reset） |
 
 新しい書き込みは保存済みプロジェクト必須 → Edge Function → `source_project_id` 単位の upsert。クライアントから `parallel_coordinates_shares` へ直接 INSERT しない。既存の `share.html?id=` と OG URL は読み取りのまま残す。

@@ -3,9 +3,6 @@
 
     var APP_NAME = "parallel-coordinates";
     var PUBLIC_SHARE_ORIGIN = "https://parallel-coordinates.dataviz.jp";
-    var SUPABASE_URL = "https://vebhoeiltxspsurqoxvl.supabase.co";
-    var SUPABASE_ANON_KEY = "sb_publishable_sAjwbAhC0jnIRjNa34QuTA_CcksMYQG";
-    var shareSupabase = null;
 
     // Schema-driven settings persistence (see settings-compat.v1.js)
     var SETTINGS_SPEC = {
@@ -117,8 +114,7 @@
                 toolHeader.setShareConfig({
                     getSavePayload: buildSavePayload,
                     getShareTitle: getShareTitle,
-                    publishShare: publishShareForHeader,
-                    afterPublish: afterPublishShare
+                    publishShare: publishShareForHeader
                 });
             }
 
@@ -526,13 +522,6 @@
 
     // ─── Share to web ───
 
-    function getShareSupabase() {
-        if (!shareSupabase && window.supabase) {
-            shareSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
-        return shareSupabase;
-    }
-
     // Publishes the saved project as a share. The request, its 30 s limit and the messages for
     // the error codes of the Edge Function are in the shared client (window.DVZSharePublish),
     // which index.html loads from id.data-viz-lectures.com/lib/dvz-share-publish.v1.js with
@@ -604,92 +593,6 @@
                 iframeCode: buildIframeEmbedCode(shareId, shareTitle)
             };
         });
-    }
-
-    function afterPublishShare(args) {
-        var shareId = args && args.shareId;
-        if (!shareId) return;
-        var title = (args && args.title) || getShareTitle();
-        generateOgImage(title, function (pngBlob) {
-            var sb = getShareSupabase();
-            if (!pngBlob || !sb) return;
-            sb.storage
-                .from("parallel-coordinates-og-images")
-                .upload(shareId + ".png", pngBlob, {
-                    contentType: "image/png",
-                    upsert: true
-                });
-        });
-    }
-
-    function generateOgImage(title, callback) {
-        var container = document.getElementById("parcoords-chart");
-        var canvases = container.querySelectorAll("canvas");
-        if (canvases.length === 0) { callback(null); return; }
-
-        var OG_W = 1200, OG_H = 630;
-        var chartW = container.clientWidth;
-        var chartH = container.clientHeight;
-
-        var ogCanvas = document.createElement("canvas");
-        ogCanvas.width = OG_W;
-        ogCanvas.height = OG_H;
-        var ctx = ogCanvas.getContext("2d");
-
-        // White background
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, OG_W, OG_H);
-
-        // Scale chart to fit OG image (reserve 60px for title bar)
-        var chartArea = OG_H - 60;
-        var scale = Math.min(OG_W / chartW, chartArea / chartH);
-        var offsetX = (OG_W - chartW * scale) / 2;
-        var offsetY = (chartArea - chartH * scale) / 2;
-
-        ctx.save();
-        ctx.translate(offsetX, offsetY);
-        ctx.scale(scale, scale);
-        for (var i = 0; i < canvases.length; i++) {
-            var c = canvases[i];
-            ctx.drawImage(c, c.offsetLeft, c.offsetTop);
-        }
-        ctx.restore();
-
-        // Draw SVG overlay (axis labels, ticks)
-        var svgEl = container.querySelector("svg");
-        if (svgEl) {
-            var svgStr = new XMLSerializer().serializeToString(svgEl);
-            var blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
-            var url = URL.createObjectURL(blob);
-            var img = new Image();
-            img.onload = function () {
-                ctx.save();
-                ctx.translate(offsetX, offsetY);
-                ctx.scale(scale, scale);
-                ctx.drawImage(img, 0, 0);
-                ctx.restore();
-                URL.revokeObjectURL(url);
-                addTitleAndFinish();
-            };
-            img.onerror = function () {
-                URL.revokeObjectURL(url);
-                addTitleAndFinish();
-            };
-            img.src = url;
-        } else {
-            addTitleAndFinish();
-        }
-
-        function addTitleAndFinish() {
-            ctx.fillStyle = "rgba(0,0,0,0.6)";
-            ctx.fillRect(0, OG_H - 60, OG_W, 60);
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 24px -apple-system, BlinkMacSystemFont, sans-serif";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(title, OG_W / 2, OG_H - 30);
-            ogCanvas.toBlob(function (b) { callback(b); }, "image/png");
-        }
     }
 
     function showToast(msg, type, duration) {
